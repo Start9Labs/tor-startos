@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.4.9.17:4',
+  version: '0.4.9.18:0',
   releaseNotes: {
     en_US:
-      'A service can receive the connections to its .onion addresses on a port of their own, separate from its other addresses, and choose the port its .onion addresses answer on.',
+      'Updated Tor to 0.4.9.18. Adds the new sekhmet directory authority and includes upstream security and stability fixes. Bridge connections over obfs4 and other lyrebird transports pick up upstream security fixes. Full notes: https://gitlab.torproject.org/tpo/core/tor/-/blob/tor-0.4.9.18/ReleaseNotes',
     es_ES:
-      'Un servicio puede recibir las conexiones a sus direcciones .onion en un puerto propio, separado de sus demás direcciones, y elegir el puerto en el que responden sus direcciones .onion.',
+      'Tor actualizado a 0.4.9.18. Añade la nueva autoridad de directorio sekhmet e incluye correcciones de seguridad y estabilidad. Las conexiones de puente mediante obfs4 y otros transportes de lyrebird incorporan correcciones de seguridad. Notas completas: https://gitlab.torproject.org/tpo/core/tor/-/blob/tor-0.4.9.18/ReleaseNotes',
     de_DE:
-      'Ein Dienst kann die Verbindungen zu seinen .onion-Adressen auf einem eigenen Port empfangen, getrennt von seinen übrigen Adressen, und den Port wählen, auf dem seine .onion-Adressen antworten.',
+      'Tor auf 0.4.9.18 aktualisiert. Fügt die neue Verzeichnisautorität sekhmet hinzu und enthält Sicherheits- und Stabilitätskorrekturen. Bridge-Verbindungen über obfs4 und andere lyrebird-Transporte erhalten Sicherheitskorrekturen. Vollständige Hinweise: https://gitlab.torproject.org/tpo/core/tor/-/blob/tor-0.4.9.18/ReleaseNotes',
     pl_PL:
-      'Usługa może odbierać połączenia do swoich adresów .onion na osobnym porcie, oddzielnie od pozostałych adresów, i wybrać port, na którym odpowiadają jej adresy .onion.',
+      'Zaktualizowano Tor do wersji 0.4.9.18. Dodaje nowy serwer katalogowy sekhmet i zawiera poprawki bezpieczeństwa i stabilności. Połączenia mostkowe przez obfs4 i inne transporty lyrebird otrzymują poprawki bezpieczeństwa. Pełne informacje: https://gitlab.torproject.org/tpo/core/tor/-/blob/tor-0.4.9.18/ReleaseNotes',
     fr_FR:
-      'Un service peut recevoir les connexions à ses adresses .onion sur un port qui leur est propre, distinct de ses autres adresses, et choisir le port sur lequel répondent ses adresses .onion.',
+      "Tor mis à jour vers 0.4.9.18. Ajoute la nouvelle autorité d'annuaire sekhmet et inclut des correctifs de sécurité et de stabilité. Les connexions de pont via obfs4 et les autres transports lyrebird intègrent des correctifs de sécurité. Notes complètes : https://gitlab.torproject.org/tpo/core/tor/-/blob/tor-0.4.9.18/ReleaseNotes",
   },
   migrations: {
     up: async () => {},
