@@ -7,6 +7,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   // the stable bridge address <osIp>:9050 with nothing to watch.
   await sdk.MultiHost.of(effects, socksHostId).bindPort(socksPort, {
     protocol: null,
+    transport: 'tcp',
     preferredExternalPort: socksPort,
     addSsl: null,
     secure: { ssl: false },
