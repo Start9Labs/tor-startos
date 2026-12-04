@@ -85,7 +85,7 @@ test('a paste Tor would refuse to start with fails and keeps the bridges', async
     [obfs4.replace('37.218.245.14', '[37.218.245.14]'), /cannot use/],
     [obfs4.replace(':38224', ':65536'), /cannot use/],
     [`${obfs4} pad=${'x'.repeat(500)}`, /cannot use/],
-    ['', /at least one/],
+    ['', /whole bridge line/],
   ]) {
     await assert.rejects(connect(paste), error)
   }
