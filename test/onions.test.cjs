@@ -77,7 +77,11 @@ const { v_0_4_9_15_0 } = require('../startos/versions/v0.4.9.15_0.ts')
 const { generateOnionFiles, isClamped } = require('../startos/utils/index.ts')
 const { ed25519 } = require('@noble/curves/ed25519.js')
 const { isServed, onionHostname } = require('../startos/utils/onions.ts')
-const effects = { eventId: 'onion-test', isInContext: true }
+const effects = {
+  eventId: 'onion-test',
+  isInContext: true,
+  onLeaveContext: () => {},
+}
 const port = { externalPort: 8333, internalPort: 58333, ssl: false }
 const binding = (enabled = true) => ({
   enabled,
