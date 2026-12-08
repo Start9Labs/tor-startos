@@ -15,7 +15,7 @@ export const reloadTorrc = sdk.setupOnInit(async (effects) => {
     effects,
     { imageId: 'tor' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'tor',
+      volume: sdk.volumes.tor,
       subpath: null,
       mountpoint: '/var/lib/tor',
       readonly: false,
