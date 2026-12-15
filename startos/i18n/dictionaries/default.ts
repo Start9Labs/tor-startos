@@ -69,13 +69,14 @@ const dict = {
   'Forward the .onion addresses of a service port to another of its ports': 65,
   'Turn On Proof-of-Work Defense': 66,
   'Turn Off Proof-of-Work Defense': 67,
-  'Proof-of-work defense is on. When one of your .onion addresses is flooded with connection requests, Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first.': 68,
-  'Proof-of-work defense is off. Turn it on if your .onion addresses are flooded with connection requests, so real visitors still get through.': 69,
-  'While one of your .onion addresses is flooded, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, wait behind those that can and may not get through. When there is no flood, nothing changes for anyone.': 70,
+  'Proof-of-work defense is on. During a flood of connection requests to one of your .onion addresses, Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first, so real visitors still get through. Turn it off if many of your visitors use Tor older than version 0.4.8 or connect from phones, or if one of your .onion addresses takes more than 250 new connections a second.': 68,
+  'Proof-of-work defense is off. Turned on, it keeps your .onion addresses reachable during a flood of connection requests: Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first. Leave it off if many of your visitors use Tor older than version 0.4.8 or connect from phones, or if one of your .onion addresses takes more than 250 new connections a second.': 69,
+  'During a flood, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, wait behind those that can and may not get through, and solving it uses the visitor’s processing power and battery, which phones feel most. Tor also handles at most 250 new connections a second on each .onion address, flood or not. When there is no flood, nothing else changes.': 70,
   'Proof-of-Work Defense Is On': 71,
   'Proof-of-Work Defense Is Off': 72,
   'Tor now protects your .onion addresses with proof-of-work. Nothing changes until one of them is flooded.': 73,
   'Tor no longer asks visitors to your .onion addresses to solve a puzzle.': 74,
+  'Without it, a flood of connection requests to one of your .onion addresses can keep every visitor out until the flood stops.': 75,
 } as const
 
 export type I18nKey = keyof typeof dict

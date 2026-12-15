@@ -181,8 +181,13 @@ One action whose name, description and confirmation follow the current setting. 
 
 One action whose name, description and confirmation follow the current setting. It flips `powDefense` in `store.json`, which enables Tor's onion service proof-of-work defense on every address on the server; it defaults to off.
 
-- **What it does:** while an address's introduction queue is backed up, Tor publishes a suggested puzzle effort in its descriptor and serves introduction requests in order of the effort clients spent, so a flood of requests that did no work cannot crowd out ones that did. Once the backlog clears the suggested effort decays to zero, and nothing changes for any client.
-- **Cost:** under a flood, clients that cannot solve the puzzle (Tor before 0.4.8, or a build without the `pow` module) queue behind those that can.
+- **What it does:** every `INTRODUCE2` goes through a priority queue ordered by the effort the client spent. While the queue is backed up, Tor publishes a suggested effort in the descriptor and trims the lowest-effort requests, so a flood of requests that did no work cannot crowd out ones that did. Once the backlog clears the suggested effort decays to zero.
+- **When to turn it on:** an address is being flooded with introduction requests, or is expected to be. Off, a flood starves every client equally.
+- **Costs**, which the action's description and warning name:
+  - Under a flood, clients that cannot solve the puzzle (Tor before 0.4.8, or a build without the `pow` module) queue behind those that can and may never get through.
+  - Solving costs the client CPU time, which phones feel most.
+  - The queue is drained at `HiddenServicePoWQueueRate` (Tor's default, 250 a second, burst 2500) per address, flood or not. A very busy address can hit that with no attack.
+  - The descriptor carries PoW parameters, so an observer can see the defense is on.
 - **Applied in place:** the render reloads Tor, which adds or removes the defense on the live services and republishes their descriptors. No restart.
 - **Availability: any status.**
 

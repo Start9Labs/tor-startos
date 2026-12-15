@@ -78,9 +78,17 @@ Leave it on unless hiding this server's location matters more to you than stayin
 
 ### Protecting your .onion addresses from floods
 
-Anyone can flood a `.onion` address with connection requests until real visitors can't get through. To defend against this, open Tor's **Actions** menu and run **Turn On Proof-of-Work Defense**. During a flood, Tor then asks each visitor's Tor to solve a small puzzle and lets those that did through first. When there is no flood, nothing changes for anyone.
+Anyone can flood a `.onion` address with connection requests until real visitors can't get through. **Proof-of-work defense** is Tor's answer: during a flood, Tor asks each visitor's Tor to solve a small puzzle and lets those that did through first, so real visitors still connect. It is off by default. To turn it on, open Tor's **Actions** menu and run **Turn On Proof-of-Work Defense**. It covers every `.onion` address on this server, and **Turn Off Proof-of-Work Defense** goes back.
 
-The trade-off: during a flood, visitors whose Tor can't solve the puzzle, such as Tor older than version 0.4.8, wait behind those that can and may not get through. The setting covers every `.onion` address on this server. Run **Turn Off Proof-of-Work Defense** to go back.
+**Turn it on** if one of your `.onion` addresses is being flooded, or you expect it to be. Without it, a flood can keep every visitor out until it stops.
+
+**Leave it off** if any of these fit your visitors:
+
+- **Many use Tor older than version 0.4.8.** Their Tor can't solve the puzzle, so during a flood they wait behind everyone who can and may not get through at all.
+- **Many connect from phones.** Solving the puzzle uses the visitor's processing power and battery.
+- **One of your `.onion` addresses takes more than 250 new connections a second.** With the defense on, Tor handles no more than that on each address, flood or not.
+
+When there is no flood, nothing else changes for anyone.
 
 ### Adding your own Tor options
 
