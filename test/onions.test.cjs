@@ -62,6 +62,7 @@ torrcFile.write = async (_effects, value) => {
 }
 const { renderTorrc } = require('../startos/init/renderTorrc.ts')
 const { applyTorrc } = require('../startos/init/applyTorrc.ts')
+const { requiresRestart } = require('../startos/torrc/render.ts')
 const control = require('../startos/utils/control.ts')
 const { exportUrls } = require('../startos/plugin/url.ts')
 const { addOnionService } = require('../startos/actions/addOnionService.ts')
@@ -243,6 +244,23 @@ test('Tor restarts for PoW and bridge changes but loads other snapshots in place
     rejected,
     'restart',
   ])
+})
+
+test('reload policy accepts only snapshots known to be PoW-free', () => {
+  const ordinary = 'SocksPort 9050\n'
+  const changed = 'Log notice stdout\r\nSocksPort 9050\r\n'
+  assert.equal(requiresRestart(ordinary, changed), false)
+
+  for (const config of [
+    'HiddenServicePoWDefensesEnabled 1\r\n',
+    '\tHiddenServicePoWDefensesEnabled\t1 # defense\n',
+    'hiddenservicepowdefensesenabled 1\n',
+    '%include /var/lib/tor/custom.conf\n',
+    'Log notice \\\n  stdout\n',
+  ]) {
+    assert.equal(requiresRestart(ordinary, config), true)
+    assert.equal(requiresRestart(config, ordinary), true)
+  }
 })
 
 test('setting and clearing a target preserves other targets and store fields', async () => {

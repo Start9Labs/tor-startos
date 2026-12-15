@@ -11,6 +11,16 @@ export const powDefense = sdk.Action.withoutInput(
   // metadata
   async ({ effects }) => {
     const on = (await setting.const(effects)) ?? defaultPowDefense
+    const interruption = i18n(
+      'If this changes the configuration for a served address, a running Tor restarts and briefly interrupts its connections.',
+    )
+    const tradeoff = on
+      ? i18n(
+          'Without the defense, a flood of connection requests to one of your .onion addresses can keep every visitor out until the flood stops.',
+        )
+      : i18n(
+          'While the defense is configured for a served address, configuration changes restart Tor. During a flood, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, may not get through, and solving it uses processing power and battery. Even without a flood, Tor handles a steady stream of no more than 250 connection requests a second on each .onion address, with short bursts above that.',
+        )
     return {
       name: on
         ? i18n('Turn Off Proof-of-Work Defense')
@@ -22,13 +32,7 @@ export const powDefense = sdk.Action.withoutInput(
         : i18n(
             'Proof-of-work defense is off. Turned on, it keeps the .onion addresses StartOS manages reachable during a flood of connection requests: Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first. Leave it off if many of your visitors use Tor older than version 0.4.8 or connect from phones, or if one of your .onion addresses gets a steady stream of more than 250 connection requests a second.',
           ),
-      warning: on
-        ? i18n(
-            'If Tor is running, it restarts to apply this, briefly interrupting its connections. Without the defense, a flood of connection requests to one of your .onion addresses can keep every visitor out until the flood stops.',
-          )
-        : i18n(
-            'If Tor is running, it restarts to apply this, briefly interrupting its connections, and while the defense is on, any change to Tor’s configuration restarts it too. During a flood, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, wait behind those that can and may not get through, and solving it uses the visitor’s processing power and battery, which phones feel most. Even without a flood, Tor handles a steady stream of no more than 250 connection requests a second on each .onion address, with short bursts above that.',
-          ),
+      warning: `${interruption} ${tradeoff}`,
       allowedStatuses: 'any',
       group: null,
       visibility: 'enabled',

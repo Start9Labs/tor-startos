@@ -86,7 +86,7 @@ Inside the `tor` volume:
 
 - **Above the marker is the user's.** Its contents are preserved, with trailing newlines normalized, and Tor honors it. A file with no marker is treated as all user section.
 - **Below the marker is generated** and replaced on every render: `SocksPort`, `DataDirectory`, `ControlSocket`; while bridges are set, `UseBridges 1`, a `ClientTransportPlugin` line for each plugin the bridges need, and a `Bridge` line each; then a `HiddenServiceDir` block per address, carrying `HiddenServicePoWDefensesEnabled 1` while `powDefense` is set. To change it, change the store — through a service's interface page or Tor's actions.
-- **Tor restarts** if either configuration carries StartOS-managed proof-of-work, or the `Bridge` lines change. Otherwise, Tor loads the new configuration in place, falling back to a restart if it cannot.
+- **Tor restarts** if the `Bridge` lines change, or either configuration mentions the PoW defense option, imports another file, or uses a line continuation. Otherwise, Tor loads the new configuration in place, falling back to a restart if it cannot.
 - Tor takes the **last** value of a single-valued option, so the generated `DataDirectory` wins over one written above the marker. List options such as `SocksPort` are additive, so a user can add a listener but not displace the package's.
 
 **An onion's forward target is resolved when the file is rendered**, from the live binding, and the render re-runs whenever a target or the binding's exported interfaces change. A port whose binding exports no service interface, or that has no bridge address, is left out, and an address with no port left to forward to is not written at all. Nothing stale is ever kept to point at a port another service might later hold. A binding whose service set a target forwards its onions to that port on the same host instead of its own. Only a target the running version binds counts: a version or flavor that doesn't bind it leaves it disabled or absent, and the onions forward to the binding's own port as before, so a flavor switch, a rollback or an uninstall needs no cleanup. A target that exports a service interface leaves the port out: an exported port is on the LAN, where clearnet clients reach it too.
@@ -188,9 +188,9 @@ One action whose name, description and confirmation follow the current setting; 
   - Solving costs the client CPU time, which phones feel most.
   - The queue is drained at `HiddenServicePoWQueueRate` (Tor's default, 250 a second, burst 2500) per address, flood or not. A very busy address can hit that with no attack.
   - The descriptor carries PoW parameters, so an observer can see the defense is on.
-  - While it is on, every change to `torrc`, an added address included, restarts Tor rather than reloading it: Tor 0.4.9.18 rebuilds a reloaded service's PoW state only at its next housekeeping tick, and an introduction arriving first dereferences the missing state.
-- **Applied on restart:** toggling it changes the generated config, so a running Tor restarts, without wiping saved network state or changing any onion key. A stopped Tor picks it up at the next start.
-- **Not covered:** an onion service the user writes above the marker. It takes `HiddenServicePoWDefensesEnabled 1` by hand, written exactly so, since that line is what the restart rule looks for.
+  - While it is configured, every change to `torrc`, an added address included, restarts Tor. Tor 0.4.9.18 does not initialize PoW state as part of reload.
+- **Applied on restart:** a running Tor restarts if toggling it changes the generated config, without wiping saved network state or changing any onion key. A stopped Tor picks it up at the next start.
+- **Not covered:** any onion service the user writes above the marker has its own PoW setting.
 - **Availability: any status.**
 
 ### Connect via Bridges

@@ -87,13 +87,13 @@ Anyone can flood a `.onion` address with connection requests until real visitors
 - **Many use Tor older than version 0.4.8.** Their Tor can't solve the puzzle, so during a flood they wait behind everyone who can and may not get through at all.
 - **Many connect from phones.** Solving the puzzle uses the visitor's processing power and battery.
 - **An address gets a steady stream of more than 250 connection requests a second.** With the defense on, Tor handles no more than that on each address, flood or not. Short bursts above it are allowed.
-- **You change your `.onion` addresses often.** While the defense is on, every change to Tor's configuration, such as adding an address, restarts Tor instead of applying in place, briefly interrupting its connections for every service that uses it.
+- **You change your `.onion` addresses often.** While the defense is configured on an address, every change to Tor's configuration, such as adding an address, restarts Tor, briefly interrupting connections for every service that uses it.
 
-Turning the defense on or off restarts Tor too. When there is no flood, nothing else changes for anyone.
+Turning the defense on or off also restarts a running Tor if it changes the configuration for any served address. When there is no flood, nothing else changes for anyone.
 
 ### Adding your own Tor options
 
-Tor's configuration file, `torrc`, has two parts. The top part is yours: options you add there are kept and Tor uses them. Everything below the marked line is written by StartOS and is replaced whenever your addresses change.
+Tor's configuration file, `torrc`, has two parts. The top part is yours: options you add there are kept and Tor uses them. Everything below the marked line is written by StartOS and is replaced whenever your addresses change. If your configuration includes other files or uses line continuations, changes to `torrc` restart Tor instead of applying in place.
 
 ### Running a relay or bridge
 

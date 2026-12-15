@@ -71,10 +71,11 @@ const dict = {
   'Turn Off Proof-of-Work Defense': 67,
   'Proof-of-work defense is on for the .onion addresses StartOS manages. During a flood of connection requests, Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first, so real visitors still get through. Turn it off if many of your visitors use Tor older than version 0.4.8 or connect from phones, or if one of your .onion addresses gets a steady stream of more than 250 connection requests a second.': 68,
   'Proof-of-work defense is off. Turned on, it keeps the .onion addresses StartOS manages reachable during a flood of connection requests: Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first. Leave it off if many of your visitors use Tor older than version 0.4.8 or connect from phones, or if one of your .onion addresses gets a steady stream of more than 250 connection requests a second.': 69,
-  'If Tor is running, it restarts to apply this, briefly interrupting its connections, and while the defense is on, any change to Tor’s configuration restarts it too. During a flood, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, wait behind those that can and may not get through, and solving it uses the visitor’s processing power and battery, which phones feel most. Even without a flood, Tor handles a steady stream of no more than 250 connection requests a second on each .onion address, with short bursts above that.': 70,
+  'While the defense is configured for a served address, configuration changes restart Tor. During a flood, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, may not get through, and solving it uses processing power and battery. Even without a flood, Tor handles a steady stream of no more than 250 connection requests a second on each .onion address, with short bursts above that.': 70,
   'Proof-of-Work Defense Is On': 71,
   'Proof-of-Work Defense Is Off': 72,
-  'If Tor is running, it restarts to apply this, briefly interrupting its connections. Without the defense, a flood of connection requests to one of your .onion addresses can keep every visitor out until the flood stops.': 73,
+  'Without the defense, a flood of connection requests to one of your .onion addresses can keep every visitor out until the flood stops.': 73,
+  'If this changes the configuration for a served address, a running Tor restarts and briefly interrupts its connections.': 74,
 } as const
 
 export type I18nKey = keyof typeof dict
