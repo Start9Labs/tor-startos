@@ -67,6 +67,15 @@ const dict = {
   'This port has no interface, so it cannot have a .onion address': 63,
   'Set Onion Target': 64,
   'Forward the .onion addresses of a service port to another of its ports': 65,
+  'Turn On Proof-of-Work Defense': 66,
+  'Turn Off Proof-of-Work Defense': 67,
+  'Proof-of-work defense is on. When one of your .onion addresses is flooded with connection requests, Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first.': 68,
+  'Proof-of-work defense is off. Turn it on if your .onion addresses are flooded with connection requests, so real visitors still get through.': 69,
+  'While one of your .onion addresses is flooded, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, wait behind those that can and may not get through. When there is no flood, nothing changes for anyone.': 70,
+  'Proof-of-Work Defense Is On': 71,
+  'Proof-of-Work Defense Is Off': 72,
+  'Tor now protects your .onion addresses with proof-of-work. Nothing changes until one of them is flooded.': 73,
+  'Tor no longer asks visitors to your .onion addresses to solve a puzzle.': 74,
 } as const
 
 export type I18nKey = keyof typeof dict

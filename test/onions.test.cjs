@@ -70,6 +70,7 @@ const {
   deleteUnusedAddresses,
 } = require('../startos/actions/deleteUnusedAddresses.ts')
 const { setOnionTarget } = require('../startos/actions/setOnionTarget.ts')
+const { powDefense } = require('../startos/actions/powDefense.ts')
 const {
   migrateOnionAddresses,
 } = require('../startos/init/migrateOnionAddresses.ts')
@@ -163,6 +164,38 @@ test('rendering and URL export require the same enabled bridge leg', async () =>
   assert.ok(await onionHostname(id))
 })
 
+test('proof-of-work defense covers every served onion and toggles off', async () => {
+  const merge = store.storeJson.merge
+  store.storeJson.merge = async (_effects, value) => {
+    contents = { ...contents, ...structuredClone(value) }
+  }
+  try {
+    await seed('bitcoind/peer/0')
+    await seed('bitcoind/peer/1')
+    const pow = async () => {
+      await renderTorrc(effects)
+      return torrc
+        .split('\n')
+        .filter((l, i, all) =>
+          all[i - 1]?.startsWith('HiddenServiceDir ')
+            ? l === 'HiddenServicePoWDefensesEnabled 1'
+            : false,
+        ).length
+    }
+    assert.equal(await pow(), 0)
+    await run(powDefense, {})
+    assert.equal(contents.powDefense, true)
+    assert.equal(await pow(), 2)
+    assert.equal(torrc.match(/HiddenServicePoW/g).length, 2)
+    await run(powDefense, {})
+    assert.equal(contents.powDefense, false)
+    assert.equal(await pow(), 0)
+    assert.ok(!torrc.includes('HiddenServicePoW'))
+  } finally {
+    store.storeJson.merge = merge
+  }
+})
+
 test('setting and clearing a target preserves other targets and store fields', async () => {
   const mockedRead = store.storeJson.read
   store.storeJson.read = readStore
@@ -198,6 +231,7 @@ test('setting and clearing a target preserves other targets and store fields', a
     await run(setOnionTarget, value(null), 'bitcoind')
     assert.deepEqual(await readStore().once(), {
       automaticRecovery: false,
+      powDefense: false,
       bridges: ['obfs4 bridge'],
       onions: {},
       targets: { [other]: 19735 },

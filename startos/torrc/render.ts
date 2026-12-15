@@ -29,6 +29,7 @@ export type RenderInput = {
   source: string
   socksPort: number
   bridges: string[]
+  powDefense: boolean
   onions: RenderedOnion[]
 }
 
@@ -87,6 +88,7 @@ export function render(user: string, input: RenderInput): string {
     if (onion.ports.length === 0) continue
     out.push('', `# ${onion.label}`)
     out.push(`HiddenServiceDir ${input.root}/${onion.dir}/`)
+    if (input.powDefense) out.push('HiddenServicePoWDefensesEnabled 1')
     for (const { externalPort, target } of onion.ports) {
       out.push(`HiddenServicePort ${externalPort} ${target}`)
     }

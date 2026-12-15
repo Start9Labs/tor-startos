@@ -80,12 +80,12 @@ Inside the `tor` volume:
 | `store.json` | `startos` | JSON   | Yes — `FileHelper.json`           | The actions, the URL plugin, init |
 | `torrc`      | `tor`     | Text   | No — written, never read as state | `init/renderTorrc`                |
 
-**`store.json` is the source of truth.** It holds `automaticRecovery`; `bridges`, the bridge lines Tor connects through, without the `Bridge` keyword, where none means a direct connection; and `onions`: a record keyed `<package>/<host>/<index>`, each entry carrying its `ports` (`externalPort`, `internalPort`, `ssl`). A moved address also carries `keyId`, the original key directory's identity; moving the mapping leaves the key files in place. `targets`, keyed `<package>/<host>/<internalPort>`, holds the port a service named with Set Onion Target for that binding's onions, and `externalPorts`, keyed the same way, the port those onions answer on when the service chose one. It never holds a resolved forward address, and nothing in it is ever removed automatically.
+**`store.json` is the source of truth.** It holds `automaticRecovery`; `powDefense`; `bridges`, the bridge lines Tor connects through, without the `Bridge` keyword, where none means a direct connection; and `onions`: a record keyed `<package>/<host>/<index>`, each entry carrying its `ports` (`externalPort`, `internalPort`, `ssl`). A moved address also carries `keyId`, the original key directory's identity; moving the mapping leaves the key files in place. `targets`, keyed `<package>/<host>/<internalPort>`, holds the port a service named with Set Onion Target for that binding's onions, and `externalPorts`, keyed the same way, the port those onions answer on when the service chose one. It never holds a resolved forward address, and nothing in it is ever removed automatically.
 
 **`torrc` is rendered from it, one way.** A line beginning `# ===== Everything below this line is generated` splits the file:
 
 - **Above the marker is the user's.** Its contents are preserved, with trailing newlines normalized, and Tor honors it. A file with no marker is treated as all user section.
-- **Below the marker is generated** and replaced on every render: `SocksPort`, `DataDirectory`, `ControlSocket`; while bridges are set, `UseBridges 1`, a `ClientTransportPlugin` line for each plugin the bridges need, and a `Bridge` line each; then a `HiddenServiceDir` block per address. To change it, change the store — through a service's interface page or Tor's actions.
+- **Below the marker is generated** and replaced on every render: `SocksPort`, `DataDirectory`, `ControlSocket`; while bridges are set, `UseBridges 1`, a `ClientTransportPlugin` line for each plugin the bridges need, and a `Bridge` line each; then a `HiddenServiceDir` block per address, carrying `HiddenServicePoWDefensesEnabled 1` while `powDefense` is set. To change it, change the store — through a service's interface page or Tor's actions.
 - **A change is reloaded in place, except a change to the `Bridge` lines**, which restarts Tor: Tor bootstraps through new bridges only when it starts.
 - Tor takes the **last** value of a single-valued option, so the generated `DataDirectory` wins over one written above the marker. List options such as `SocksPort` are additive, so a user can add a listener but not displace the package's.
 
@@ -177,6 +177,15 @@ Queues a wipe of `data/` and restarts. The deletion happens at the next start, b
 
 One action whose name, description and confirmation follow the current setting. It flips `automaticRecovery` in `store.json`. Off is **fail closed**: the watchdog never acts, and a stuck Tor stays offline until the user runs Reset Tor Connection.
 
+### Turn On / Turn Off Proof-of-Work Defense
+
+One action whose name, description and confirmation follow the current setting. It flips `powDefense` in `store.json`, which enables Tor's onion service proof-of-work defense on every address on the server; it defaults to off.
+
+- **What it does:** while an address's introduction queue is backed up, Tor publishes a suggested puzzle effort in its descriptor and serves introduction requests in order of the effort clients spent, so a flood of requests that did no work cannot crowd out ones that did. Once the backlog clears the suggested effort decays to zero, and nothing changes for any client.
+- **Cost:** under a flood, clients that cannot solve the puzzle (Tor before 0.4.8, or a build without the `pow` module) queue behind those that can.
+- **Applied in place:** the render reloads Tor, which adds or removes the defense on the live services and republishes their descriptors. No restart.
+- **Availability: any status.**
+
 ### Connect via Bridges
 
 Sets the bridges Tor connects through, pasted one per line as bridges.torproject.org and Tor Browser give them. obfs4, WebTunnel and Snowflake lines are accepted; there are no built-in bridges.
@@ -262,7 +271,7 @@ volumes:
   tor: /var/lib/tor
   startos: host side, never mounted (store.json; one-time onion import)
 file_models:
-  - store.json # startos volume; source of truth: onions + bridges + automaticRecovery + targets
+  - store.json # startos volume; source of truth: onions + bridges + automaticRecovery + powDefense + targets
 generated_files:
   - /var/lib/tor/torrc # user section above the marker is kept; the rest is rendered from store.json
 disposable:
@@ -282,6 +291,7 @@ actions:
   - delete-unused-addresses # the only action that destroys a key
   - reset-connection # only-running
   - automatic-recovery # toggles store.json automaticRecovery; off = fail closed
+  - pow-defense # toggles store.json powDefense; HiddenServicePoWDefensesEnabled on every onion; reload, no restart
   - connect-via-bridges # sets store.json bridges from pasted obfs4/webtunnel/snowflake lines; restarts Tor
   - stop-using-bridges # listed only while bridges are set; clears them, restarts Tor direct
 tasks: []

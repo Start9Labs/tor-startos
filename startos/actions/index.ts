@@ -6,6 +6,7 @@ import { setOnionTarget } from './setOnionTarget'
 import { deleteUnusedAddresses } from './deleteUnusedAddresses'
 import { resetConnection } from './resetConnection'
 import { automaticRecovery } from './automaticRecovery'
+import { powDefense } from './powDefense'
 import { stopUsingBridges } from './stopUsingBridges'
 
 export const actions = sdk.Actions.of()
@@ -15,5 +16,6 @@ export const actions = sdk.Actions.of()
   .addAction(deleteUnusedAddresses)
   .addAction(resetConnection)
   .addAction(automaticRecovery)
+  .addAction(powDefense)
   .addAction(connectViaBridges)
   .addAction(stopUsingBridges)

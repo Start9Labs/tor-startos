@@ -137,7 +137,11 @@ Si vous faisiez tourner un relais, il s'arrête avec cette mise à jour. L'inter
         }
         const store = await storeJson.read().once()
         await storeJson.write(effects, {
-          ...(store ?? { automaticRecovery: true, bridges: [] }),
+          ...(store ?? {
+            automaticRecovery: true,
+            powDefense: false,
+            bridges: [],
+          }),
           onions,
         })
         await rename(

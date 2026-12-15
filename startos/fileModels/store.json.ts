@@ -28,6 +28,8 @@ const shape = z.looseObject({
     .record(z.string(), onionShape.optional().catch(undefined))
     .catch({}),
   automaticRecovery: z.boolean().catch(true),
+  /** Renders `HiddenServicePoWDefensesEnabled 1` under every onion. */
+  powDefense: z.boolean().catch(false),
   /** Bridge lines without the `Bridge` keyword. None connects directly. */
   bridges: z.array(z.string()).catch([]),
   /** Keyed by `targetId`: the port a binding's service names for its onion connections. */
@@ -90,7 +92,10 @@ export async function writeOnions(
   const store = await storeJson.read().once()
   await storeJson.write(
     effects,
-    { ...(store ?? { automaticRecovery: true, bridges: [] }), onions },
+    {
+      ...(store ?? { automaticRecovery: true, powDefense: false, bridges: [] }),
+      onions,
+    },
     options,
   )
 }

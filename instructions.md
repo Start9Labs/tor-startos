@@ -10,6 +10,7 @@
 - The ability to **add a `.onion` address to any interface of any other installed service**, optionally with your own vanity key.
 - **Automatic recovery** when Tor gets stuck connecting, which you can turn off, plus a **Reset Tor Connection** action to fix it yourself.
 - **Bridges** — obfs4, WebTunnel or Snowflake — to reach the Tor network where it is blocked.
+- **Proof-of-work defense**, which you can turn on to keep your `.onion` addresses reachable while they are flooded with connection requests.
 
 ## Warnings
 
@@ -74,6 +75,12 @@ If Tor still can't connect after a reset, its health status will say so, and the
 - **Off (fail closed):** that is no longer possible. The cost: if Tor gets stuck, it stays offline, along with everything that depends on it, until you run **Reset Tor Connection**.
 
 Leave it on unless hiding this server's location matters more to you than staying reachable.
+
+### Protecting your .onion addresses from floods
+
+Anyone can flood a `.onion` address with connection requests until real visitors can't get through. To defend against this, open Tor's **Actions** menu and run **Turn On Proof-of-Work Defense**. During a flood, Tor then asks each visitor's Tor to solve a small puzzle and lets those that did through first. When there is no flood, nothing changes for anyone.
+
+The trade-off: during a flood, visitors whose Tor can't solve the puzzle, such as Tor older than version 0.4.8, wait behind those that can and may not get through. The setting covers every `.onion` address on this server. Run **Turn Off Proof-of-Work Defense** to go back.
 
 ### Adding your own Tor options
 
