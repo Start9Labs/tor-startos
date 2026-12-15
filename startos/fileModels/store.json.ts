@@ -22,14 +22,16 @@ const onionShape = z.looseObject({
   ports: z.array(portShape).catch([]),
 })
 
+export const defaultPowDefense = false
+
 const shape = z.looseObject({
   /** Keyed by `onionId`. An entry that fails to parse is dropped alone. */
   onions: z
     .record(z.string(), onionShape.optional().catch(undefined))
     .catch({}),
   automaticRecovery: z.boolean().catch(true),
-  /** Renders `HiddenServicePoWDefensesEnabled 1` under every onion. */
-  powDefense: z.boolean().catch(false),
+  /** Whether Tor should use PoW for StartOS-managed onion services. */
+  powDefense: z.boolean().catch(defaultPowDefense),
   /** Bridge lines without the `Bridge` keyword. None connects directly. */
   bridges: z.array(z.string()).catch([]),
   /** Keyed by `targetId`: the port a binding's service names for its onion connections. */
@@ -92,10 +94,7 @@ export async function writeOnions(
   const store = await storeJson.read().once()
   await storeJson.write(
     effects,
-    {
-      ...(store ?? { automaticRecovery: true, powDefense: false, bridges: [] }),
-      onions,
-    },
+    { ...(store ?? shape.parse({})), onions },
     options,
   )
 }

@@ -61,6 +61,8 @@ torrcFile.write = async (_effects, value) => {
   torrc = value
 }
 const { renderTorrc } = require('../startos/init/renderTorrc.ts')
+const { applyTorrc } = require('../startos/init/applyTorrc.ts')
+const control = require('../startos/utils/control.ts')
 const { exportUrls } = require('../startos/plugin/url.ts')
 const { addOnionService } = require('../startos/actions/addOnionService.ts')
 const {
@@ -194,6 +196,53 @@ test('proof-of-work defense covers every served onion and toggles off', async ()
   } finally {
     store.storeJson.merge = merge
   }
+})
+
+test('Tor restarts for PoW and bridge changes but loads other snapshots in place', async (t) => {
+  let onChange
+  t.mock.method(torrcFile, 'read', () => ({
+    ...watch(() => torrc),
+    onChange: (_effects, callback) => {
+      onChange = callback
+    },
+  }))
+  const calls = []
+  t.mock.method(sdk, 'restart', async () => {
+    calls.push('restart')
+  })
+  t.mock.method(sdk.SubContainer, 'withTemp', async () => {})
+  let acceptsConfig = true
+  t.mock.method(control, 'loadConfig', async (config) => {
+    calls.push(config)
+    return acceptsConfig
+  })
+
+  const directory = 'HiddenServiceDir /var/lib/tor/hidden_services/service/'
+  const pow = `${directory}\nHiddenServicePoWDefensesEnabled 1`
+  torrc = `${directory}\nHiddenServicePort 80 10.0.3.1:80`
+  await applyTorrc(effects)
+  await onChange(torrc)
+  assert.deepEqual(calls, [])
+
+  const unprotected = `${directory}\nHiddenServicePort 80 10.0.3.1:81`
+  await onChange(unprotected)
+  await onChange(`${pow}\nHiddenServicePort 80 10.0.3.1:81`)
+  await onChange(`${pow}\nHiddenServicePort 80 10.0.3.1:82`)
+  await onChange(unprotected)
+  const bridged = `Bridge 192.0.2.1:443\n${unprotected}`
+  await onChange(bridged)
+  acceptsConfig = false
+  const rejected = `${bridged}\n# changed`
+  await onChange(rejected)
+  assert.deepEqual(calls, [
+    unprotected,
+    'restart',
+    'restart',
+    'restart',
+    'restart',
+    rejected,
+    'restart',
+  ])
 })
 
 test('setting and clearing a target preserves other targets and store fields', async () => {

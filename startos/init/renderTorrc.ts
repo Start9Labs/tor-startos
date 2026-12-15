@@ -1,4 +1,5 @@
 import {
+  defaultPowDefense,
   hsDir,
   parseOnionId,
   present,
@@ -52,7 +53,7 @@ export const renderTorrc = sdk.setupOnInit(async (effects) => {
     source: STORE_LOCATION,
     socksPort,
     bridges: bridges ?? [],
-    powDefense: powDefense ?? false,
+    powDefense: powDefense ?? defaultPowDefense,
     onions: rendered,
   })
   if (next !== current) await torrcFile.write(effects, next)

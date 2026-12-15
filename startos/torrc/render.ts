@@ -4,6 +4,7 @@
  * section.
  */
 const MARKER_PREFIX = '# ===== Everything below this line is generated'
+const POW_ENABLED = 'HiddenServicePoWDefensesEnabled 1'
 
 /** Each transport plugin in the image, with the transports it serves. */
 const PLUGINS = {
@@ -60,6 +61,20 @@ export function hasMarker(raw: string): boolean {
   return raw.split('\n').some((l) => l.startsWith(MARKER_PREFIX))
 }
 
+export const bridgeLines = (raw: string) =>
+  raw
+    .split('\n')
+    .filter((line) => line.startsWith('Bridge '))
+    .join('\n')
+
+/** Tor 0.4.9.18 reloads onion services before their PoW state is ready. */
+export function requiresRestart(previous: string, next: string): boolean {
+  return (
+    [previous, next].some((raw) => raw.split('\n').includes(POW_ENABLED)) ||
+    bridgeLines(previous) !== bridgeLines(next)
+  )
+}
+
 /**
  * Renders a torrc: the user's section verbatim, then the marker, then the
  * generated section. An onion with no port to forward to is left out.
@@ -88,7 +103,7 @@ export function render(user: string, input: RenderInput): string {
     if (onion.ports.length === 0) continue
     out.push('', `# ${onion.label}`)
     out.push(`HiddenServiceDir ${input.root}/${onion.dir}/`)
-    if (input.powDefense) out.push('HiddenServicePoWDefensesEnabled 1')
+    if (input.powDefense) out.push(POW_ENABLED)
     for (const { externalPort, target } of onion.ports) {
       out.push(`HiddenServicePort ${externalPort} ${target}`)
     }

@@ -6,6 +6,7 @@ import {
   Onions,
   present,
   storeJson,
+  writeOnions,
 } from '../fileModels/store.json'
 import { torrcFile } from '../fileModels/torrc'
 import { sdk } from '../sdk'
@@ -135,15 +136,7 @@ Si vous faisiez tourner un relais, il s'arrête avec cette mise à jour. L'inter
             }
           }
         }
-        const store = await storeJson.read().once()
-        await storeJson.write(effects, {
-          ...(store ?? {
-            automaticRecovery: true,
-            powDefense: false,
-            bridges: [],
-          }),
-          onions,
-        })
+        await writeOnions(effects, onions)
         await rename(
           sdk.volumes.tor.subpath('torrc'),
           sdk.volumes.tor.subpath('torrc.legacy'),

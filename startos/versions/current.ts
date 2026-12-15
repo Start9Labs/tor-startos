@@ -4,15 +4,15 @@ export const current = VersionInfo.of({
   version: '0.4.9.18:3',
   releaseNotes: {
     en_US:
-      'Adds a Proof-of-Work Defense action, which keeps your .onion addresses reachable for real visitors while they are flooded with connection requests.',
+      'Adds an optional proof-of-work defense to help keep .onion addresses reachable during floods of connection requests.',
     es_ES:
-      'Añade la acción Defensa de prueba de trabajo, que mantiene sus direcciones .onion accesibles para los visitantes reales mientras reciben una avalancha de solicitudes de conexión.',
+      'Añade una defensa de prueba de trabajo opcional para ayudar a mantener accesibles las direcciones .onion durante avalanchas de solicitudes de conexión.',
     de_DE:
-      'Fügt die Aktion Proof-of-Work-Abwehr hinzu, die Ihre .onion-Adressen für echte Besucher erreichbar hält, während sie mit Verbindungsanfragen überflutet werden.',
+      'Fügt eine optionale Proof-of-Work-Abwehr hinzu, damit .onion-Adressen bei einer Flut von Verbindungsanfragen besser erreichbar bleiben.',
     pl_PL:
-      'Dodaje akcję obrony proof-of-work, która utrzymuje Twoje adresy .onion osiągalne dla prawdziwych odwiedzających, gdy są zalewane żądaniami połączeń.',
+      'Dodaje opcjonalną obronę proof-of-work, która pomaga utrzymać dostępność adresów .onion podczas zalewu żądań połączeń.',
     fr_FR:
-      'Ajoute l’action Défense par preuve de travail, qui garde vos adresses .onion accessibles aux vrais visiteurs pendant qu’elles sont inondées de demandes de connexion.',
+      'Ajoute une défense facultative par preuve de travail pour aider à maintenir les adresses .onion accessibles en cas d’afflux de demandes de connexion.',
   },
   migrations: {
     up: async () => {},

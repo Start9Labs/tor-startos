@@ -10,7 +10,7 @@
 - The ability to **add a `.onion` address to any interface of any other installed service**, optionally with your own vanity key.
 - **Automatic recovery** when Tor gets stuck connecting, which you can turn off, plus a **Reset Tor Connection** action to fix it yourself.
 - **Bridges** — obfs4, WebTunnel or Snowflake — to reach the Tor network where it is blocked.
-- **Proof-of-work defense**, which you can turn on to keep your `.onion` addresses reachable while they are flooded with connection requests.
+- **Proof-of-work defense**, which you can turn on to help keep your `.onion` addresses reachable during floods of connection requests.
 
 ## Warnings
 
@@ -78,7 +78,7 @@ Leave it on unless hiding this server's location matters more to you than stayin
 
 ### Protecting your .onion addresses from floods
 
-Anyone can flood a `.onion` address with connection requests until real visitors can't get through. **Proof-of-work defense** is Tor's answer: during a flood, Tor asks each visitor's Tor to solve a small puzzle and lets those that did through first, so real visitors still connect. It is off by default. To turn it on, open Tor's **Actions** menu and run **Turn On Proof-of-Work Defense**. It covers every `.onion` address on this server, and **Turn Off Proof-of-Work Defense** goes back.
+Anyone can flood a `.onion` address with connection requests until real visitors can't get through. **Proof-of-work defense** is Tor's answer: during a flood, Tor asks each visitor's Tor to solve a small puzzle and lets those that did through first, so real visitors still connect. It is off by default. To turn it on, open Tor's **Actions** menu and run **Turn On Proof-of-Work Defense**. It covers every `.onion` address StartOS manages, but not ones you add yourself in `torrc`. **Turn Off Proof-of-Work Defense** goes back.
 
 **Turn it on** if one of your `.onion` addresses is being flooded, or you expect it to be. Without it, a flood can keep every visitor out until it stops.
 
@@ -86,9 +86,10 @@ Anyone can flood a `.onion` address with connection requests until real visitors
 
 - **Many use Tor older than version 0.4.8.** Their Tor can't solve the puzzle, so during a flood they wait behind everyone who can and may not get through at all.
 - **Many connect from phones.** Solving the puzzle uses the visitor's processing power and battery.
-- **One of your `.onion` addresses takes more than 250 new connections a second.** With the defense on, Tor handles no more than that on each address, flood or not.
+- **An address gets a steady stream of more than 250 connection requests a second.** With the defense on, Tor handles no more than that on each address, flood or not. Short bursts above it are allowed.
+- **You change your `.onion` addresses often.** While the defense is on, every change to Tor's configuration, such as adding an address, restarts Tor instead of applying in place, briefly interrupting its connections for every service that uses it.
 
-When there is no flood, nothing else changes for anyone.
+Turning the defense on or off restarts Tor too. When there is no flood, nothing else changes for anyone.
 
 ### Adding your own Tor options
 
