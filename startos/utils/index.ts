@@ -5,9 +5,9 @@ import { base32 } from 'rfc4648'
 
 /**
  * The SOCKS5 proxy binding. Bound without an exported interface, so it is
- * reachable only on lo/lxcbr0 — dependents dial the stable bridge address
- * `${await sdk.getOsIp(effects)}:${socksPort}` (10.0.3.1:9050), never the
- * LAN. Import these instead of hardcoding.
+ * reachable only on lo/lxcbr0 — dependents resolve it with
+ * `sdk.host.getBridgeAddress`, never the LAN. Import these instead of
+ * hardcoding.
  *
  * These two names are a published contract (see AGENTS.md).
  */
