@@ -131,7 +131,7 @@ async function run(action, value, caller = null) {
 beforeEach(async () => {
   await fs.mkdir(root, { recursive: true })
   hosts = { 'bitcoind/peer': { bindings: { 58333: binding() } } }
-  addresses = { 'bitcoind/peer/58333/false': '10.0.3.1:50000' }
+  addresses = { 'bitcoind/peer/58333/false': 'startos.internal:50000' }
   contents = { automaticRecovery: true, onions: {} }
   torrc = ''
   exported = []
@@ -144,9 +144,9 @@ test('rendering and URL export require the same enabled bridge leg', async () =>
   const id = 'bitcoind/peer/0'
   await seed(id)
   for (const [enabled, target, served] of [
-    [true, '10.0.3.1:50000', true],
+    [true, 'startos.internal:50000', true],
     [true, null, false],
-    [false, '10.0.3.1:50000', false],
+    [false, 'startos.internal:50000', false],
   ]) {
     hosts['bitcoind/peer'].bindings[58333].enabled = enabled
     addresses['bitcoind/peer/58333/false'] = target
@@ -220,15 +220,15 @@ test('Tor restarts for PoW and bridge changes but loads other snapshots in place
 
   const directory = 'HiddenServiceDir /var/lib/tor/hidden_services/service/'
   const pow = `${directory}\nHiddenServicePoWDefensesEnabled 1`
-  torrc = `${directory}\nHiddenServicePort 80 10.0.3.1:80`
+  torrc = `${directory}\nHiddenServicePort 80 startos.internal:80`
   await applyTorrc(effects)
   await onChange(torrc)
   assert.deepEqual(calls, [])
 
-  const unprotected = `${directory}\nHiddenServicePort 80 10.0.3.1:81`
+  const unprotected = `${directory}\nHiddenServicePort 80 startos.internal:81`
   await onChange(unprotected)
-  await onChange(`${pow}\nHiddenServicePort 80 10.0.3.1:81`)
-  await onChange(`${pow}\nHiddenServicePort 80 10.0.3.1:82`)
+  await onChange(`${pow}\nHiddenServicePort 80 startos.internal:81`)
+  await onChange(`${pow}\nHiddenServicePort 80 startos.internal:82`)
   await onChange(unprotected)
   const bridged = `Bridge 192.0.2.1:443\n${unprotected}`
   await onChange(bridged)
@@ -450,19 +450,22 @@ test('onion targets follow the live bindings and the bridge without changing the
   contents.targets = { [store.targetId('bitcoind', 'peer', 58333)]: 58335 }
   const bindings = hosts['bitcoind/peer'].bindings
   const target = { ...binding(), interfaces: {} }
-  addresses['bitcoind/peer/58335/false'] = '10.0.3.1:50001'
+  addresses['bitcoind/peer/58335/false'] = 'startos.internal:50001'
   // Absent or disabled: the running version doesn't bind the target.
   for (const [state, forward] of [
-    [undefined, '10.0.3.1:50000'],
-    [{ ...target, enabled: false }, '10.0.3.1:50000'],
+    [undefined, 'startos.internal:50000'],
+    [{ ...target, enabled: false }, 'startos.internal:50000'],
     [binding(), null],
-    [target, '10.0.3.1:50001'],
+    [target, 'startos.internal:50001'],
   ]) {
     bindings[58335] = state
     exported = []
     await renderTorrc(effects)
     await exportUrls({ effects })
-    for (const address of ['10.0.3.1:50000', '10.0.3.1:50001']) {
+    for (const address of [
+      'startos.internal:50000',
+      'startos.internal:50001',
+    ]) {
       assert.equal(
         torrc.includes(`HiddenServicePort 8333 ${address}`),
         address === forward,
@@ -473,13 +476,13 @@ test('onion targets follow the live bindings and the bridge without changing the
   addresses['bitcoind/peer/58335/false'] = null
   await renderTorrc(effects)
   assert.equal(torrc.includes('HiddenServicePort 8333'), false)
-  addresses['bitcoind/peer/58335/false'] = '10.0.3.1:50002'
+  addresses['bitcoind/peer/58335/false'] = 'startos.internal:50002'
   await renderTorrc(effects)
-  assert.ok(torrc.includes('HiddenServicePort 8333 10.0.3.1:50002'))
+  assert.ok(torrc.includes('HiddenServicePort 8333 startos.internal:50002'))
   assert.equal(await onionHostname(id), files.hostname)
   delete contents.targets
   await renderTorrc(effects)
-  assert.ok(torrc.includes('HiddenServicePort 8333 10.0.3.1:50000'))
+  assert.ok(torrc.includes('HiddenServicePort 8333 startos.internal:50000'))
 })
 
 test('a port with no interface is neither served nor in use, and an interface brings it back', async () => {
@@ -504,7 +507,7 @@ test('a port with no interface is neither served nor in use, and an interface br
 
   hosts['bitcoind/peer'].bindings[58333] = binding()
   await renderTorrc(effects)
-  assert.ok(torrc.includes('HiddenServicePort 8333 10.0.3.1:50000'))
+  assert.ok(torrc.includes('HiddenServicePort 8333 startos.internal:50000'))
   assert.equal(await isServed(effects, id, contents.onions[id]), true)
 })
 
@@ -513,7 +516,7 @@ test('an address is in use while any of its ports has an interface', async () =>
   const other = { externalPort: 28332, internalPort: 28332, ssl: false }
   await seed(id, [port, other])
   hosts['bitcoind/peer'].bindings[28332] = { ...binding(), interfaces: {} }
-  addresses['bitcoind/peer/28332/false'] = '10.0.3.1:28332'
+  addresses['bitcoind/peer/28332/false'] = 'startos.internal:28332'
   await renderTorrc(effects)
   assert.ok(torrc.includes('HiddenServicePort 8333 '))
   assert.equal(torrc.includes('HiddenServicePort 28332'), false)
@@ -711,9 +714,9 @@ test('a handed-over address keeps its 0.3.5 ports without reading its host', asy
   await renderTorrc(effects)
   assert.equal(torrc.includes('HiddenServicePort 9735'), false)
   hosts['lnd/peer'] = { bindings: { 9735: binding() } }
-  addresses['lnd/peer/9735/false'] = '10.0.3.1:50001'
+  addresses['lnd/peer/9735/false'] = 'startos.internal:50001'
   await renderTorrc(effects)
-  assert.ok(torrc.includes('HiddenServicePort 9735 10.0.3.1:50001'))
+  assert.ok(torrc.includes('HiddenServicePort 9735 startos.internal:50001'))
   assert.equal(await onionHostname(id), files.hostname)
 })
 
@@ -741,10 +744,10 @@ test('a handed-over native-TLS port resolves and exports its TLS leg', async () 
       },
     },
   }
-  addresses['lnd/control/8080/true'] = '10.0.3.1:50002'
+  addresses['lnd/control/8080/true'] = 'startos.internal:50002'
   await renderTorrc(effects)
   await exportUrls({ effects })
-  assert.ok(torrc.includes('HiddenServicePort 8080 10.0.3.1:50002'))
+  assert.ok(torrc.includes('HiddenServicePort 8080 startos.internal:50002'))
   assert.equal(exported.length, 1)
   assert.equal(exported[0].hostnameInfo.ssl, true)
   assert.equal(await isServed(effects, id, contents.onions[id]), true)
@@ -778,10 +781,10 @@ test('a handed-over plain port never selects OS-added TLS', async () => {
   hosts['bitcoind/peer'].bindings[58333].options.addSsl = {
     preferredExternalPort: 443,
   }
-  addresses['bitcoind/peer/58333/true'] = '10.0.3.1:50003'
+  addresses['bitcoind/peer/58333/true'] = 'startos.internal:50003'
   await renderTorrc(effects)
   await exportUrls({ effects })
-  assert.ok(torrc.includes('HiddenServicePort 8333 10.0.3.1:50000'))
+  assert.ok(torrc.includes('HiddenServicePort 8333 startos.internal:50000'))
   assert.equal(exported[0].hostnameInfo.ssl, false)
 })
 
