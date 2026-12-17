@@ -5,8 +5,8 @@ import { setInterfaces } from '../interfaces'
 import { exportUrls, registerUrlPlugin } from '../plugin/url'
 import { sdk } from '../sdk'
 import { versionGraph } from '../versions'
+import { applyTorrc } from './applyTorrc'
 import { migrateOnionAddresses } from './migrateOnionAddresses'
-import { reloadTorrc } from './reloadTorrc'
 import { renderTorrc } from './renderTorrc'
 import { seedFiles } from './seedFiles'
 
@@ -21,7 +21,7 @@ export const init = sdk.setupInit(
   migrateOnionAddresses,
   exportUrls,
   renderTorrc,
-  reloadTorrc,
+  applyTorrc,
 )
 
 export const uninit = sdk.setupUninit(versionGraph)

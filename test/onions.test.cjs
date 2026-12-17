@@ -61,6 +61,9 @@ torrcFile.write = async (_effects, value) => {
   torrc = value
 }
 const { renderTorrc } = require('../startos/init/renderTorrc.ts')
+const { applyTorrc } = require('../startos/init/applyTorrc.ts')
+const { requiresRestart } = require('../startos/torrc/render.ts')
+const control = require('../startos/utils/control.ts')
 const { exportUrls } = require('../startos/plugin/url.ts')
 const { addOnionService } = require('../startos/actions/addOnionService.ts')
 const {
@@ -70,6 +73,7 @@ const {
   deleteUnusedAddresses,
 } = require('../startos/actions/deleteUnusedAddresses.ts')
 const { setOnionTarget } = require('../startos/actions/setOnionTarget.ts')
+const { powDefense } = require('../startos/actions/powDefense.ts')
 const {
   migrateOnionAddresses,
 } = require('../startos/init/migrateOnionAddresses.ts')
@@ -163,6 +167,102 @@ test('rendering and URL export require the same enabled bridge leg', async () =>
   assert.ok(await onionHostname(id))
 })
 
+test('proof-of-work defense covers every served onion and toggles off', async () => {
+  const merge = store.storeJson.merge
+  store.storeJson.merge = async (_effects, value) => {
+    contents = { ...contents, ...structuredClone(value) }
+  }
+  try {
+    await seed('bitcoind/peer/0')
+    await seed('bitcoind/peer/1')
+    const pow = async () => {
+      await renderTorrc(effects)
+      return torrc
+        .split('\n')
+        .filter((l, i, all) =>
+          all[i - 1]?.startsWith('HiddenServiceDir ')
+            ? l === 'HiddenServicePoWDefensesEnabled 1'
+            : false,
+        ).length
+    }
+    assert.equal(await pow(), 0)
+    await run(powDefense, {})
+    assert.equal(contents.powDefense, true)
+    assert.equal(await pow(), 2)
+    assert.equal(torrc.match(/HiddenServicePoW/g).length, 2)
+    await run(powDefense, {})
+    assert.equal(contents.powDefense, false)
+    assert.equal(await pow(), 0)
+    assert.ok(!torrc.includes('HiddenServicePoW'))
+  } finally {
+    store.storeJson.merge = merge
+  }
+})
+
+test('Tor restarts for PoW and bridge changes but loads other snapshots in place', async (t) => {
+  let onChange
+  t.mock.method(torrcFile, 'read', () => ({
+    ...watch(() => torrc),
+    onChange: (_effects, callback) => {
+      onChange = callback
+    },
+  }))
+  const calls = []
+  t.mock.method(sdk, 'restart', async () => {
+    calls.push('restart')
+  })
+  t.mock.method(sdk.SubContainer, 'withTemp', async () => {})
+  let acceptsConfig = true
+  t.mock.method(control, 'loadConfig', async (config) => {
+    calls.push(config)
+    return acceptsConfig
+  })
+
+  const directory = 'HiddenServiceDir /var/lib/tor/hidden_services/service/'
+  const pow = `${directory}\nHiddenServicePoWDefensesEnabled 1`
+  torrc = `${directory}\nHiddenServicePort 80 10.0.3.1:80`
+  await applyTorrc(effects)
+  await onChange(torrc)
+  assert.deepEqual(calls, [])
+
+  const unprotected = `${directory}\nHiddenServicePort 80 10.0.3.1:81`
+  await onChange(unprotected)
+  await onChange(`${pow}\nHiddenServicePort 80 10.0.3.1:81`)
+  await onChange(`${pow}\nHiddenServicePort 80 10.0.3.1:82`)
+  await onChange(unprotected)
+  const bridged = `Bridge 192.0.2.1:443\n${unprotected}`
+  await onChange(bridged)
+  acceptsConfig = false
+  const rejected = `${bridged}\n# changed`
+  await onChange(rejected)
+  assert.deepEqual(calls, [
+    unprotected,
+    'restart',
+    'restart',
+    'restart',
+    'restart',
+    rejected,
+    'restart',
+  ])
+})
+
+test('reload policy accepts only snapshots known to be PoW-free', () => {
+  const ordinary = 'SocksPort 9050\n'
+  const changed = 'Log notice stdout\r\nSocksPort 9050\r\n'
+  assert.equal(requiresRestart(ordinary, changed), false)
+
+  for (const config of [
+    'HiddenServicePoWDefensesEnabled 1\r\n',
+    '\tHiddenServicePoWDefensesEnabled\t1 # defense\n',
+    'hiddenservicepowdefensesenabled 1\n',
+    '%include /var/lib/tor/custom.conf\n',
+    'Log notice \\\n  stdout\n',
+  ]) {
+    assert.equal(requiresRestart(ordinary, config), true)
+    assert.equal(requiresRestart(config, ordinary), true)
+  }
+})
+
 test('setting and clearing a target preserves other targets and store fields', async () => {
   const mockedRead = store.storeJson.read
   store.storeJson.read = readStore
@@ -198,6 +298,7 @@ test('setting and clearing a target preserves other targets and store fields', a
     await run(setOnionTarget, value(null), 'bitcoind')
     assert.deepEqual(await readStore().once(), {
       automaticRecovery: false,
+      powDefense: false,
       bridges: ['obfs4 bridge'],
       onions: {},
       targets: { [other]: 19735 },

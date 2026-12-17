@@ -74,7 +74,9 @@ export async function resetCircuits(): Promise<boolean> {
   return (await send('DROPGUARDS', 'DROPTIMEOUTS', 'SIGNAL NEWNYM')) !== null
 }
 
-/** Signals Tor to re-read torrc in place, avoiding a full daemon restart. */
-export async function reloadConfig(): Promise<void> {
-  await send('SIGNAL RELOAD')
+/** Loads the supplied snapshot, not the mutable torrc pathname. */
+export async function loadConfig(config: string): Promise<boolean> {
+  const body = config.replace(/^\./gm, '..').replace(/\r?\n/g, '\r\n')
+  const reply = await send(`+LOADCONF\r\n${body}\r\n.`)
+  return reply?.startsWith('250 OK\r\n250 OK\r\n') ?? false
 }

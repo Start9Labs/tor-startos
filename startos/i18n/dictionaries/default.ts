@@ -67,6 +67,15 @@ const dict = {
   'This port has no interface, so it cannot have a .onion address': 63,
   'Set Onion Target': 64,
   'Forward the .onion addresses of a service port to another of its ports': 65,
+  'Turn On Proof-of-Work Defense': 66,
+  'Turn Off Proof-of-Work Defense': 67,
+  'Proof-of-work defense is on for the .onion addresses StartOS manages. During a flood of connection requests, Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first, so real visitors still get through. Turn it off if many of your visitors use Tor older than version 0.4.8 or connect from phones, or if one of your .onion addresses gets a steady stream of more than 250 connection requests a second.': 68,
+  'Proof-of-work defense is off. Turned on, it keeps the .onion addresses StartOS manages reachable during a flood of connection requests: Tor asks each visitor’s Tor to solve a small puzzle and lets those that did through first. Leave it off if many of your visitors use Tor older than version 0.4.8 or connect from phones, or if one of your .onion addresses gets a steady stream of more than 250 connection requests a second.': 69,
+  'While the defense is configured for a served address, configuration changes restart Tor. During a flood, visitors whose Tor cannot solve the puzzle, such as Tor older than version 0.4.8, may not get through, and solving it uses processing power and battery. Even without a flood, Tor handles a steady stream of no more than 250 connection requests a second on each .onion address, with short bursts above that.': 70,
+  'Proof-of-Work Defense Is On': 71,
+  'Proof-of-Work Defense Is Off': 72,
+  'Without the defense, a flood of connection requests to one of your .onion addresses can keep every visitor out until the flood stops.': 73,
+  'If this changes the configuration for a served address, a running Tor restarts and briefly interrupts its connections.': 74,
 } as const
 
 export type I18nKey = keyof typeof dict

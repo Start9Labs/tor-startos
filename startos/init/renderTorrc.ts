@@ -1,4 +1,5 @@
 import {
+  defaultPowDefense,
   hsDir,
   parseOnionId,
   present,
@@ -21,6 +22,7 @@ import { watchOnionTarget } from '../utils/onions'
 export const renderTorrc = sdk.setupOnInit(async (effects) => {
   const onions = present(await storeJson.read((s) => s.onions).const(effects))
   const bridges = await storeJson.read((s) => s.bridges).const(effects)
+  const powDefense = await storeJson.read((s) => s.powDefense).const(effects)
 
   const rendered: RenderedOnion[] = []
   for (const [id, onion] of Object.entries(onions)) {
@@ -51,6 +53,7 @@ export const renderTorrc = sdk.setupOnInit(async (effects) => {
     source: STORE_LOCATION,
     socksPort,
     bridges: bridges ?? [],
+    powDefense: powDefense ?? defaultPowDefense,
     onions: rendered,
   })
   if (next !== current) await torrcFile.write(effects, next)
