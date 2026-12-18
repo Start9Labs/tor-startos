@@ -1,8 +1,8 @@
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine3.23 AS transports
-ARG LYREBIRD_VERSION=0.10.1
-ARG LYREBIRD_COMMIT=0332f937b7406783ce894a9e2d300333a82b4790
-ARG SNOWFLAKE_VERSION=v2.15.4
-ARG SNOWFLAKE_COMMIT=1c644981fb5628880eb7d66baa8099a02aad4052
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25 AS transports
+ARG LYREBIRD_VERSION=0.10.2
+ARG LYREBIRD_COMMIT=0b5d00a0abb2ba558b242713be19a96b377a64fd
+ARG SNOWFLAKE_VERSION=v2.15.5
+ARG SNOWFLAKE_COMMIT=2a60d8d28fc4c98a76e6297332208e5ae68f46d9
 RUN apk add --no-cache git
 WORKDIR /src
 RUN git clone --depth 1 --branch "$LYREBIRD_VERSION" https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird.git \
